@@ -8,7 +8,8 @@
   "m|Bugonia": 5.8,
   "s|Breaking bad": 10,
   "s|Game of thrones": 9.8,
-  "s|Dark": 9.5
+  "s|Dark": 9.5,
+  "s|Better call Saul": 9.5
  },
  "meta": {
   "m|Black Swan": {
@@ -34,6 +35,9 @@
   },
   "s|Dark": {
    "g": "علمی‌تخیلی"
+  },
+  "s|Better call Saul": {
+   "g": "علمی‌تخیلی"
   }
  },
  "custom": [
@@ -55,6 +59,11 @@
   {
    "t": "s",
    "title": "Dark",
+   "year": null
+  },
+  {
+   "t": "s",
+   "title": "Better call Saul",
    "year": null
   }
  ]
