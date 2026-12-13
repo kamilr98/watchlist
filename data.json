@@ -7,7 +7,8 @@
   "m|The Sheep Detectives": 7,
   "m|Bugonia": 5.8,
   "s|Breaking bad": 10,
-  "s|Game of thrones": 9.8
+  "s|Game of thrones": 9.8,
+  "s|Dark": 9.5
  },
  "meta": {
   "m|Black Swan": {
@@ -30,6 +31,9 @@
   },
   "s|Game of thrones": {
    "g": "درام"
+  },
+  "s|Dark": {
+   "g": "علمی‌تخیلی"
   }
  },
  "custom": [
@@ -46,6 +50,11 @@
   {
    "t": "s",
    "title": "Game of thrones",
+   "year": null
+  },
+  {
+   "t": "s",
+   "title": "Dark",
    "year": null
   }
  ]
