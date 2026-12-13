@@ -4,7 +4,8 @@
   "m|Anatomy of a Fall": null,
   "m|The Imposter": "d",
   "m|Anora": 6,
-  "m|The Sheep Detectives": 7
+  "m|The Sheep Detectives": 7,
+  "m|Bugonia": 5.8
  },
  "meta": {
   "m|Black Swan": {
@@ -18,7 +19,16 @@
   },
   "s|The Chestnut Man": {
    "w": ""
+  },
+  "m|Bugonia": {
+   "g": "معمایی"
   }
  },
- "custom": []
+ "custom": [
+  {
+   "t": "m",
+   "title": "Bugonia",
+   "year": 2025
+  }
+ ]
 }
