@@ -5,7 +5,8 @@
   "m|The Imposter": "d",
   "m|Anora": 5.9,
   "m|The Sheep Detectives": 7,
-  "m|Bugonia": 5.8
+  "m|Bugonia": 5.8,
+  "s|Breaking bad": 10
  },
  "meta": {
   "m|Black Swan": {
@@ -22,6 +23,9 @@
   },
   "m|Bugonia": {
    "g": "معمایی"
+  },
+  "s|Breaking bad": {
+   "g": "درام"
   }
  },
  "custom": [
@@ -29,6 +33,11 @@
    "t": "m",
    "title": "Bugonia",
    "year": 2025
+  },
+  {
+   "t": "s",
+   "title": "Breaking bad",
+   "year": null
   }
  ]
 }
