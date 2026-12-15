@@ -4,7 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لیست تماشا</title>
+<meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14181f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+// the owner's link (?edit=1) installs as its own app that opens in edit mode; everyone else gets the read-only app
+(function () {
+  var l = document.createElement("link");
+  l.rel = "manifest";
+  l.href = new URLSearchParams(location.search).get("edit") === "1" ? "manifest-edit.webmanifest" : "manifest.webmanifest";
+  document.head.appendChild(l);
+})();
+</script>
 <style>
+  @font-face { font-family: Vazirmatn; src: url(Vazirmatn-Regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Vazirmatn; src: url(Vazirmatn-Bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
   :root {
     --bg: #eef1f4;
     --surface: #ffffff;
@@ -16,6 +31,10 @@
     --drop: #a8453b;
     --dl: #7a5a14;
     --dl-bg: #f6ecd2;
+    --good: #1f8a4c;
+    --mid: #a96d12;
+    --bad: #b83b3b;
+    --rate-ink: #ffffff;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -30,6 +49,10 @@
       --drop: #e0877d;
       --dl: #e3c374;
       --dl-bg: #3a3015;
+      --good: #4ade80;
+      --mid: #f0b84a;
+      --bad: #f27b7b;
+      --rate-ink: #0f1a20;
     }
   }
   * { box-sizing: border-box; }
@@ -38,16 +61,21 @@
     margin: 0; background: var(--bg); color: var(--ink);
     font-family: Vazirmatn, Tahoma, system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5;
   }
-  .wrap { max-width: 640px; margin: 0 auto; padding: 16px 14px 80px; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px 14px 120px; }
   h1 { font-size: 20px; margin: 4px 0 2px; font-weight: 700; }
   .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
 
-  .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
-  .tab {
-    flex: 1; padding: 10px 8px; font: inherit; font-size: 15px; font-weight: 600;
-    background: transparent; color: var(--ink); border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer;
+  .bottomnav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex;
+    background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
   }
-  .tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .tab {
+    flex: 1; padding: 14px 8px 12px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+    background: transparent; color: var(--muted); border: 0; border-top: 3px solid transparent;
+  }
+  .tab[aria-selected="true"] { color: var(--accent); border-top-color: var(--accent); }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .head .btn { padding: 6px 12px; font-size: 13px; }
 
   .pickbtn {
     width: 100%; margin-bottom: 10px; padding: 12px; font: inherit; font-size: 16px; font-weight: 700;
@@ -99,14 +127,17 @@
   .check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 10px; }
   .check input { width: 20px; height: 20px; }
 
-  .tools { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .stickybar {
+    position: sticky; top: 0; z-index: 5; background: var(--bg); margin: 0 -14px 8px; padding: 8px 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
   .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
   .chip {
     flex: none; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer;
     background: transparent; color: var(--muted); border: 1.5px solid var(--line); border-radius: 999px; white-space: nowrap;
   }
   .chip[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); font-weight: 600; }
-  .selrow { display: flex; gap: 8px; }
+  .selrow { display: flex; gap: 8px; margin-bottom: 12px; }
   .selrow select { flex: 1; min-width: 0; padding: 8px 8px; font-size: 14px; }
 
   ul.list { list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: 12px; border: 1px solid var(--line); }
@@ -130,7 +161,13 @@
     flex: none; min-width: 52px; padding: 7px 10px; font: inherit; font-size: 14px; font-weight: 700;
     border-radius: 9px; cursor: pointer; text-align: center; background: transparent; color: var(--muted); border: 1.5px dashed var(--line);
   }
-  .badge.rated { color: var(--accent-ink); background: var(--accent); border: 1.5px solid var(--accent); }
+  .badge.rated { color: var(--rate-ink); border: 1.5px solid transparent; }
+  .badge.rated.good { background: var(--good); }
+  .badge.rated.mid { background: var(--mid); }
+  .badge.rated.bad { background: var(--bad); }
+  .rc.good, .toplist .r.good { color: var(--good); }
+  .rc.mid, .toplist .r.mid { color: var(--mid); }
+  .rc.bad, .toplist .r.bad { color: var(--bad); }
   .badge.dropped { color: var(--drop); border: 1.5px solid var(--drop); background: transparent; font-weight: 600; }
 
   .picker { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 4px 12px 8px; }
@@ -149,6 +186,42 @@
   .picker input.progress { width: 100%; flex-basis: 100%; text-align: start; font-size: 14px; }
   .pickcard .picker { padding-left: 0; padding-right: 0; }
   .pickcard .picker2 { padding-bottom: 0; }
+  .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 20; }
+  .sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-width: 640px; margin: 0 auto; max-height: 88vh; overflow-y: auto;
+    background: var(--surface); border-radius: 20px 20px 0 0; border: 1px solid var(--line); border-bottom: 0;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 30px rgba(0,0,0,.25);
+    animation: sheetUp .18s ease-out;
+  }
+  @keyframes sheetUp { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+  .shead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .sheet h2 { font-size: 17px; margin: 0; }
+  .stitle { font-size: 19px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; direction: ltr; text-align: left; flex: 1; }
+  .stitle .yr { color: var(--muted); font-size: 13px; font-weight: 400; margin-left: 8px; }
+  .x { flex: none; width: 36px; height: 36px; font-size: 16px; color: var(--muted); background: transparent; border: 1.5px solid var(--line); border-radius: 50%; cursor: pointer; }
+  .slabel { font-size: 12px; color: var(--muted); margin: 14px 0 6px; }
+  .srow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .srow .btn { flex: 1; min-width: 120px; }
+  .srow input[type=text], .srow input[type=number], .srow select { width: auto; flex: 1; min-width: 0; }
+  .quick { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .qbtn { padding: 12px 0; font: inherit; font-size: 17px; font-weight: 700; background: transparent; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; }
+  .qbtn.good { color: var(--good); border-color: var(--good); }
+  .qbtn.mid { color: var(--mid); border-color: var(--mid); }
+  .qbtn.bad { color: var(--bad); border-color: var(--bad); }
+  .qbtn.on.good { background: var(--good); color: var(--rate-ink); }
+  .qbtn.on.mid { background: var(--mid); color: var(--rate-ink); }
+  .qbtn.on.bad { background: var(--bad); color: var(--rate-ink); }
+  .fab {
+    position: fixed; z-index: 15; left: 16px; bottom: calc(78px + env(safe-area-inset-bottom)); width: 56px; height: 56px;
+    border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 30px; line-height: 1;
+    box-shadow: 0 6px 18px rgba(0,0,0,.3); cursor: pointer;
+  }
+  .viewer .pickbtn { padding: 20px 12px; font-size: 19px; border-radius: 16px; }
+  .viewer .pickcard { padding: 18px; }
+  .viewer .pickcard .ttl { font-size: 28px; }
+  .viewer .toolbtns { margin-bottom: 8px; }
+  .viewer .tbtn { padding: 6px; font-size: 13px; color: var(--muted); }
   .empty { padding: 28px 14px; text-align: center; color: var(--muted); font-size: 14px; }
   .status { font-size: 13px; margin: -8px 0 12px; }
   .status.ok { color: var(--accent); }
@@ -156,7 +229,7 @@
   .status.err { color: var(--drop); }
   .badge.static { cursor: default; }
   .toast {
-    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(12px);
+    position: fixed; z-index: 60; bottom: calc(86px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(12px);
     background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px;
     font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; max-width: 90vw; text-align: center;
   }
@@ -167,30 +240,24 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>لیست تماشا</h1>
+  <div class="head"><h1>لیست تماشا</h1><button class="btn" id="installBtn" hidden>نصب برنامه</button></div>
   <div class="sub" id="summary"></div>
   <div class="status" id="status" hidden></div>
 
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="tab-m" data-tab="m"></button>
-    <button class="tab" role="tab" id="tab-s" data-tab="s"></button>
-  </div>
-
   <button class="pickbtn" id="pickBtn">یه چیزی پیشنهاد بده</button>
   <label class="check" id="tasteWrap"><input type="checkbox" id="taste"> سلیقه‌ای (ژانرهایی که بالاتر امتیاز دادی بیشتر پیشنهاد بشن)</label>
-  <div class="pickcard" id="pickCard" data-edit-root hidden></div>
+  <div class="pickcard" id="pickCard" hidden></div>
 
   <div class="toolbtns">
     <button class="tbtn" data-panel="stats">آمار</button>
-    <button class="tbtn" data-panel="add">+ افزودن</button>
     <button class="tbtn" data-panel="backup">پشتیبان</button>
     <button class="tbtn" data-panel="settings">اتصال</button>
   </div>
 
   <div class="panel" id="p-stats" hidden></div>
 
-  <div class="panel" id="p-add" hidden>
-    <h2>افزودن دستی</h2>
+  <div class="sheet" id="addSheet" hidden>
+    <div class="shead"><h2>افزودن دستی</h2><button class="x" data-act="closeadd" aria-label="بستن">✕</button></div>
     <div class="frow">
       <div class="field"><label for="aType">نوع</label>
         <select id="aType"><option value="m">فیلم</option><option value="s">سریال</option></select></div>
@@ -229,7 +296,7 @@
     <div style="margin-top:8px"><button class="btn" id="bRestore">بازیابی از این متن</button></div>
   </div>
 
-  <div class="tools">
+  <div class="stickybar">
     <input type="search" id="q" placeholder="جستجو" dir="auto" autocomplete="off">
     <div class="chips">
       <button class="chip" data-f="all">همه</button>
@@ -238,20 +305,27 @@
       <button class="chip" data-f="watch">در حال دیدن</button>
       <button class="chip" data-f="dl">دانلود شده</button>
     </div>
-    <div class="selrow">
-      <select id="fGenre" aria-label="ژانر"></select>
-      <select id="fSort" aria-label="مرتب‌سازی">
-        <option value="list">ترتیب لیست</option>
-        <option value="rating">امتیاز من</option>
-        <option value="year">سال (جدیدترین)</option>
-        <option value="yearOld">سال (قدیمی‌ترین)</option>
-        <option value="name">نام (A تا Z)</option>
-      </select>
-    </div>
+  </div>
+  <div class="selrow">
+    <select id="fGenre" aria-label="ژانر"></select>
+    <select id="fSort" aria-label="مرتب‌سازی">
+      <option value="list">ترتیب لیست</option>
+      <option value="rating">امتیاز من</option>
+      <option value="year">سال (جدیدترین)</option>
+      <option value="yearOld">سال (قدیمی‌ترین)</option>
+      <option value="name">نام (A تا Z)</option>
+    </select>
   </div>
 
   <ul class="list" id="list"></ul>
 </div>
+<div class="backdrop" id="backdrop" hidden></div>
+<div class="sheet" id="sheet" data-edit-root hidden></div>
+<button class="fab" id="fab" aria-label="افزودن فیلم یا سریال" hidden>+</button>
+<nav class="bottomnav" role="tablist">
+  <button class="tab" role="tab" id="tab-m" data-tab="m"></button>
+  <button class="tab" role="tab" id="tab-s" data-tab="s"></button>
+</nav>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -444,12 +518,13 @@ let meta = {};                              // key -> { g?: genre, dl?: true }
 let custom = [];                            // { t, title, year }
 
 let tab = "m", filter = "all", genreFilter = "all", sortBy = "list", query = "";
-let openKey = null, panel = null, focusNext = false, lastPick = null;
+let sheetKey = null, addOpen = false, panel = null, lastPick = null;
 
 // ---- helpers ----
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const isDone = v => v !== undefined && v !== null;
+const rateClass = v => (v >= 8 ? "good" : v >= 5 ? "mid" : "bad");
 
 function toast(msg) {
   const el = $("toast");
@@ -696,7 +771,7 @@ function renderStats() {
 
     const top = rated.slice().sort((a, b) => state[b.key] - state[a.key]).slice(0, 5);
     h += '<h3>بهترین‌ها</h3><ul class="toplist">' + top.map(it =>
-      '<li><span class="t">' + esc(it.title) + '</span><span class="r">' + state[it.key] + '</span></li>').join("") + '</ul>';
+      '<li><span class="t">' + esc(it.title) + '</span><span class="r ' + rateClass(state[it.key]) + '">' + state[it.key] + '</span></li>').join("") + '</ul>';
 
     const g = {};
     rated.forEach(it => { const n = genreOf(it) || "بدون ژانر"; (g[n] = g[n] || []).push(state[it.key]); });
@@ -713,30 +788,48 @@ function renderStats() {
   $("p-stats").innerHTML = h;
 }
 
-// edit controls, shared by list rows and the suggestion card
-function editPanel(it) {
+// ---- bottom sheet editor (opened from a list row or from the suggestion card) ----
+function sheetHtml(it) {
   const key = it.key, v = state[key], done = isDone(v), k = encodeURIComponent(key);
   const g = genreOf(it), dl = isDl(it), w = isWatching(it);
   const cur = typeof v === "number" ? v : "";
   const opts = '<option value=""' + (g ? "" : " selected") + '>بدون ژانر</option>' +
     GENRES.map(x => '<option value="' + x + '"' + (x === g ? " selected" : "") + '>' + x + '</option>').join("");
-  return '<div class="picker">' +
-    '<input type="number" inputmode="decimal" min="0" max="10" step="0.1" placeholder="۰ تا ۱۰" value="' + cur + '" data-input="' + k + '">' +
-    '<button class="btn primary" data-act="rate" data-k="' + k + '">ثبت امتیاز</button>' +
-    '<button class="btn danger" data-act="drop" data-k="' + k + '">رها کردم</button>' +
-    (done ? '<button class="btn" data-act="clear" data-k="' + k + '">پاک کردن</button>' : "") +
-    '</div>' +
-    '<div class="picker picker2">' +
-    '<select data-genre="' + k + '" aria-label="ژانر">' + opts + '</select>' +
-    '<button class="btn" data-act="watch" data-k="' + k + '">' + (w ? "دیگه نمی‌بینم" : "دارم می‌بینم") + '</button>' +
-    '<button class="btn" data-act="dl" data-k="' + k + '">' + (dl ? "برداشتن علامت دانلود" : "دانلود کردم") + '</button>' +
-    (w ? '<input type="text" class="progress" data-progress="' + k + '" value="' + esc(meta[key].w) + '" placeholder="مثلاً فصل ۲ قسمت ۳" dir="auto">' : "") +
-    (it.custom ? '<button class="btn danger" data-act="del" data-k="' + k + '">حذف از لیست</button>' : "") +
-    '<button class="btn" data-act="close" data-k="' + k + '">بستن</button>' +
-    '</div>';
+  const quick = [5, 6, 7, 8, 9, 10].map(n =>
+    '<button class="qbtn ' + rateClass(n) + (v === n ? " on" : "") + '" data-act="quick" data-v="' + n + '" data-k="' + k + '">' + n + '</button>').join("");
+  return '<div class="shead"><div class="stitle">' + esc(it.title) + (it.year ? '<span class="yr">' + it.year + '</span>' : "") +
+    '</div><button class="x" data-act="close" aria-label="بستن">✕</button></div>' +
+    '<div class="slabel">امتیاز</div><div class="quick">' + quick + '</div>' +
+    '<div class="srow"><input type="number" inputmode="decimal" min="0" max="10" step="0.1" placeholder="امتیاز دقیق، مثلاً ۷.۵" value="' + cur + '" data-input="' + k + '">' +
+    '<button class="btn primary" data-act="rate" data-k="' + k + '">ثبت</button></div>' +
+    '<div class="srow"><button class="btn danger" data-act="drop" data-k="' + k + '">رها کردم</button>' +
+    (done ? '<button class="btn" data-act="clear" data-k="' + k + '">پاک کردن امتیاز</button>' : "") + '</div>' +
+    '<div class="slabel">وضعیت</div>' +
+    '<div class="srow"><button class="btn" data-act="watch" data-k="' + k + '">' + (w ? "دیگه نمی‌بینم" : "دارم می‌بینم") + '</button>' +
+    '<button class="btn" data-act="dl" data-k="' + k + '">' + (dl ? "برداشتن علامت دانلود" : "دانلود کردم") + '</button></div>' +
+    (w ? '<div class="srow"><input type="text" data-progress="' + k + '" value="' + esc(meta[key].w) + '" placeholder="کجا هستی؟ مثلاً فصل ۲ قسمت ۳" dir="auto"></div>' : "") +
+    '<div class="slabel">ژانر</div><div class="srow"><select data-genre="' + k + '" aria-label="ژانر">' + opts + '</select></div>' +
+    (it.custom ? '<div class="srow"><button class="btn danger" data-act="del" data-k="' + k + '">حذف از لیست</button></div>' : "");
 }
 
-function render() {
+function renderSheet() {
+  const sh = $("sheet");
+  const it = EDIT && sheetKey && items(sheetKey.split("|")[0]).find(x => x.key === sheetKey);
+  if (!it) sheetKey = null;
+  sh.hidden = !it;
+  $("addSheet").hidden = !(EDIT && addOpen) || !!it;
+  $("backdrop").hidden = !(it || (EDIT && addOpen));
+  if (it) {
+    const top = sh.scrollTop;
+    sh.innerHTML = sheetHtml(it);
+    sh.scrollTop = top;
+    if (focusProg) { focusProg = false; const inp = sh.querySelector("input[data-progress]"); if (inp) inp.focus(); }
+  }
+}
+
+function closeSheets() { sheetKey = null; addOpen = false; render(); refreshPick(); }
+
+function render(opts) {
   for (const t of ["m", "s"]) {
     const el = $("tab-" + t);
     el.textContent = LABEL[t] + " (" + items(t).length + ")";
@@ -744,12 +837,13 @@ function render() {
   }
   document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.f === filter)));
   document.querySelectorAll(".tbtn").forEach(b => b.setAttribute("aria-pressed", String(panel === b.dataset.panel)));
-  for (const p of ["stats", "add", "backup", "settings"]) $("p-" + p).hidden = panel !== p;
+  for (const p of ["stats", "backup", "settings"]) $("p-" + p).hidden = panel !== p;
+  if (!(opts && opts.keepSheet)) renderSheet();
   if (panel === "stats") renderStats();
 
   const all = items(tab);
   const doneCount = all.filter(it => isDone(state[it.key])).length;
-  $("summary").textContent = doneCount + " از " + all.length + " " + LABEL[tab] + " دیده یا رها شده";
+  $("summary").textContent = EDIT ? doneCount + " از " + all.length + " " + LABEL[tab] + " دیده یا رها شده" : all.length + " " + LABEL[tab];
 
   const q = query.trim().toLowerCase();
   const list = sortItems(all.filter(it => {
@@ -772,14 +866,15 @@ function render() {
     const key = it.key, v = state[key], done = isDone(v), k = encodeURIComponent(key);
     const g = genreOf(it), dl = isDl(it), w = isWatching(it);
     const wn = w ? (meta[key].w || "") : "";
+    const rc = typeof v === "number" ? rateClass(v) : "";
     let badge;
     if (!EDIT) {
       badge = v === "d" ? '<span class="badge dropped static">رها</span>'
-        : done ? '<span class="badge rated static">' + v + '</span>'
+        : done ? '<span class="badge rated ' + rc + ' static">' + v + '</span>'
         : w ? '<span class="badge watching static">می‌بینم</span>' : "";
     }
     else if (v === "d") badge = '<button class="badge dropped" data-act="edit" data-k="' + k + '" aria-label="تغییر وضعیت">رها</button>';
-    else if (done) badge = '<button class="badge rated" data-act="edit" data-k="' + k + '" aria-label="تغییر امتیاز">' + v + '</button>';
+    else if (done) badge = '<button class="badge rated ' + rc + '" data-act="edit" data-k="' + k + '" aria-label="تغییر امتیاز">' + v + '</button>';
     else if (w) badge = '<button class="badge watching" data-act="edit" data-k="' + k + '" aria-label="ویرایش">می‌بینم</button>';
     else badge = '<button class="badge" data-act="edit" data-k="' + k + '" aria-label="امتیاز دادن">امتیاز</button>';
 
@@ -787,21 +882,19 @@ function render() {
       (w ? '<span class="tag watch">در حال دیدن' + (wn ? " · " + esc(wn) : "") + '</span>' : "") +
       (dl ? '<span class="tag dl">دانلود شده</span>' : "");
 
-    return '<li class="row' + (done ? " done" : "") + '" data-edit-root><div class="line">' +
+    return '<li class="row' + (done ? " done" : "") + '"><div class="line">' +
       '<button class="name" data-act="copy" data-name="' + esc(it.title) + '">' +
       '<span class="nm">' + esc(it.title) + '</span>' +
       (it.year ? '<span class="yr">' + it.year + '</span>' : "") +
       (it.note ? '<span class="note">' + esc(it.note) + '</span>' : "") +
       (tags ? '<span class="tags">' + tags + '</span>' : "") +
-      '</button>' + badge + '</div>' + (EDIT && openKey === key ? editPanel(it) : "") + '</li>';
+      '</button>' + badge + '</div></li>';
   }).join("");
 
-  if (focusNext) { focusNext = false; const inp = ul.querySelector("input[data-input]"); if (inp) inp.focus(); }
-  if (focusProg) { focusProg = false; const inp = ul.querySelector("input[data-progress]"); if (inp) inp.focus(); }
 }
 
 // ---- random pick ----
-let pickKey = null, pickOpen = false, tasteMode = false, focusProg = false;
+let pickKey = null, tasteMode = false, focusProg = false;
 
 function genreAffinity() {
   const sums = {}, ratings = [];
@@ -839,7 +932,6 @@ function pickPool() {
 function pickRandom() {
   const card = $("pickCard");
   const pool = pickPool();
-  pickOpen = false;
   if (!pool.length) {
     pickKey = null;
     card.hidden = false;
@@ -871,7 +963,7 @@ function renderPickCard() {
     const a = genreAffinity().res[g];
     if (a) reason = '<div class="muted">میانگین امتیازهات به ژانر ' + esc(g) + ': ' + a.avg.toFixed(1) + '</div>';
   }
-  if (!EDIT && typeof state[it.key] === "number") reason += '<div class="muted">امتیاز من: ' + state[it.key] + '</div>';
+  if (!EDIT && typeof state[it.key] === "number") reason += '<div class="muted">امتیاز من: <b class="rc ' + rateClass(state[it.key]) + '">' + state[it.key] + '</b></div>';
   card.hidden = false;
   card.innerHTML =
     '<div class="lbl">پیشنهاد ' + LABEL[tab] + (g ? " · " + esc(g) : "") + (tasteMode && EDIT ? " · سلیقه‌ای" : "") + '</div>' +
@@ -879,16 +971,16 @@ function renderPickCard() {
     (it.year ? '<span class="yr">' + it.year + '</span>' : "") + '</button>' + reason +
     '<div class="acts"><button class="btn primary" id="pickAgain">یکی دیگه</button>' +
     (EDIT ? '<button class="btn" data-act="pickedit">ویرایش</button>' : "") +
-    '<button class="btn" id="pickClose">بستن</button></div>' +
-    (EDIT && pickOpen ? editPanel(it) : "");
+    '<button class="btn" id="pickClose">بستن</button></div>';
 }
 
-function hidePick() { pickKey = null; pickOpen = false; $("pickCard").hidden = true; }
+function hidePick() { pickKey = null; $("pickCard").hidden = true; }
 
 // after any change: if the suggested title no longer qualifies (rated, watching, downloaded, deleted) pick the next one
 function refreshPick() {
   if ($("pickCard").hidden || !pickKey) return;
   const it = items(tab).find(x => x.key === pickKey);
+  if (it && sheetKey === pickKey) { renderPickCard(); return; }   // being edited right now: move on after the sheet closes
   if (!it || isDone(state[pickKey]) || isDl(it) || isWatching(it)) { pickRandom(); toast("ثبت شد؛ پیشنهاد بعدی"); return; }
   renderPickCard();
 }
@@ -896,7 +988,7 @@ function refreshPick() {
 function commit(msg) { markDirty(); render(); refreshPick(); if (msg) toast(msg); }
 function setValue(key, val) {
   state[key] = val;
-  openKey = null; pickOpen = false;
+  sheetKey = null;
   if (val !== null && meta[key]) { delete meta[key].w; cleanMeta(key); }   // rated or dropped: no longer "watching"
   commit();
 }
@@ -923,7 +1015,7 @@ function addItem() {
   if (m.g || m.dl) meta[key] = m;
   if (rating !== null) state[key] = rating;
   $("aTitle").value = ""; $("aYear").value = ""; $("aRating").value = ""; $("aDl").checked = false;
-  tab = t; hidePick();
+  tab = t; hidePick(); addOpen = false;
   commit("اضافه شد");
 }
 
@@ -937,7 +1029,7 @@ function restoreBackup() {
     const s = JSON.parse($("bText").value.trim());
     if (!s || typeof s !== "object" || !("r" in s || "meta" in s || "custom" in s)) throw new Error("bad");
     applySnapshot(s);
-    openKey = null; $("bText").value = "";
+    sheetKey = null; $("bText").value = "";
     commit("بازیابی شد");
   } catch (e) { toast("متن پشتیبان معتبر نیست"); }
 }
@@ -945,9 +1037,9 @@ function restoreBackup() {
 // ---- events ----
 document.addEventListener("click", async e => {
   const tabBtn = e.target.closest("[data-tab]");
-  if (tabBtn) { tab = tabBtn.dataset.tab; openKey = null; hidePick(); $("aType").value = tab; render(); return; }
+  if (tabBtn) { tab = tabBtn.dataset.tab; sheetKey = null; addOpen = false; hidePick(); $("aType").value = tab; render(); return; }
   const chip = e.target.closest("[data-f]");
-  if (chip) { filter = chip.dataset.f; openKey = null; render(); return; }
+  if (chip) { filter = chip.dataset.f; render(); return; }
   const pb = e.target.closest("[data-panel]");
   if (pb) {
     panel = panel === pb.dataset.panel ? null : pb.dataset.panel;
@@ -957,6 +1049,8 @@ document.addEventListener("click", async e => {
   const id = e.target.id;
   if (id === "pickBtn" || id === "pickAgain") { pickRandom(); return; }
   if (id === "pickClose") { hidePick(); return; }
+  if (id === "backdrop") { closeSheets(); return; }
+  if (id === "fab") { addOpen = !addOpen; sheetKey = null; if (addOpen) $("aType").value = tab; render(); return; }
   if (id === "aSubmit") { addItem(); return; }
   if (id === "bCopy") { copyBackup(); return; }
   if (id === "sSave") { saveSettings(); return; }
@@ -971,15 +1065,15 @@ document.addEventListener("click", async e => {
     const ok = await copyText(b.dataset.name);
     toast(ok ? "کپی شد" : "کپی نشد");
   } else if (act === "edit") {
-    openKey = openKey === key ? null : key;
-    focusNext = openKey !== null;
-    render();
+    sheetKey = key; addOpen = false; render();
   } else if (act === "pickedit") {
-    pickOpen = !pickOpen;
-    renderPickCard();
-    if (pickOpen) { const inp = $("pickCard").querySelector("input[data-input]"); if (inp) inp.focus(); }
+    sheetKey = pickKey; addOpen = false; render();
   } else if (act === "close") {
-    openKey = null; pickOpen = false; render(); refreshPick();
+    closeSheets();
+  } else if (act === "closeadd") {
+    addOpen = false; render();
+  } else if (act === "quick") {
+    setValue(key, Number(b.dataset.v));
   } else if (act === "drop") setValue(key, "d");
   else if (act === "clear") setValue(key, null);
   else if (act === "rate") {
@@ -1002,7 +1096,7 @@ document.addEventListener("click", async e => {
     const title = rest.join("|");
     custom = custom.filter(c => !(c.t === t && c.title === title));
     delete state[key]; delete meta[key];
-    openKey = null; pickOpen = false;
+    sheetKey = null;
     commit("حذف شد");
   }
 });
@@ -1017,7 +1111,7 @@ document.addEventListener("change", e => {
     cleanMeta(key);
     commit();
   } else if (e.target.matches("input[data-progress]")) {
-    render(); refreshPick();
+    render({ keepSheet: true }); refreshPick();
   }
 });
 
@@ -1031,6 +1125,7 @@ document.addEventListener("input", e => {
 });
 
 document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && (sheetKey || addOpen)) { closeSheets(); return; }
   if (e.key === "Enter" && e.target.matches("input[data-input]")) {
     e.target.closest("[data-edit-root]").querySelector('[data-act="rate"]').click();
   }
@@ -1048,11 +1143,25 @@ else {
   $("tasteWrap").hidden = true;
   document.querySelector('[data-f="dl"]').hidden = true;
 }
+document.body.classList.toggle("viewer", !EDIT);
+$("fab").hidden = !EDIT;
 render();
 loadData().then(() => {
   if (EDIT && !configured()) { panel = "settings"; setStatus("notoken"); }
   render();
 });
+
+// ---- install as an app (Chrome/Android) + offline shell ----
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; $("installBtn").hidden = false; });
+window.addEventListener("appinstalled", () => { deferredInstall = null; $("installBtn").hidden = true; toast("نصب شد ✓"); });
+$("installBtn").addEventListener("click", async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  try { await deferredInstall.userChoice; } catch (e) { /* ignore */ }
+  deferredInstall = null; $("installBtn").hidden = true;
+});
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>
