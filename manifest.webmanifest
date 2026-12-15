@@ -1,7 +1,7 @@
 {
   "id": "watchlist-view",
-  "name": "لیست تماشا",
-  "short_name": "لیست تماشا",
+  "name": "WatchList",
+  "short_name": "WatchList",
   "description": "فیلم‌ها و سریال‌هایی که می‌خوام ببینم",
   "lang": "fa",
   "dir": "rtl",
