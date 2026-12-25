@@ -36,6 +36,9 @@
   },
   "s|Better call Saul": {
    "g": "درام"
+  },
+  "m|Inglourious Basterds": {
+   "g": "اکشن"
   }
  },
  "custom": [
@@ -63,6 +66,11 @@
    "t": "s",
    "title": "Better call Saul",
    "year": null
+  },
+  {
+   "t": "m",
+   "title": "Inglourious Basterds",
+   "year": 2009
   }
  ]
 }
