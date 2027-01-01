@@ -11,7 +11,8 @@
   "s|Dark": 9.5,
   "s|Better call Saul": 9.5,
   "m|Black Swan": 6,
-  "m|Veronica": 7.2
+  "m|Veronica": 7.2,
+  "m|The Founder": 7.2
  },
  "meta": {
   "m|Cell 211": {
@@ -40,6 +41,9 @@
   },
   "m|Inglourious Basterds": {
    "g": "اکشن"
+  },
+  "m|The Founder": {
+   "g": "درام"
   }
  },
  "custom": [
@@ -72,6 +76,11 @@
    "t": "m",
    "title": "Inglourious Basterds",
    "year": 2009
+  },
+  {
+   "t": "m",
+   "title": "The Founder",
+   "year": 2016
   }
  ]
 }
